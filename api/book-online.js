@@ -35,7 +35,6 @@ export default async function handler(req, res) {
 
       address,
       town,
-      city,
       postcode,
       message,
 
@@ -88,8 +87,8 @@ export default async function handler(req, res) {
 
     console.log("Phone:", finalPhone);
     console.log("Lesson Type:", finalOptions);
-    console.log("Preferred Lesson Days:", preferredLessonDays);
-    console.log("Preferred Times:", preferredTimes);
+    console.log("Preferred Lesson Day(s):", preferredLessonDays);
+    console.log("Preferred Timing(s):", preferredTimes);
 
     // Validation
     if (
@@ -103,7 +102,7 @@ export default async function handler(req, res) {
     ) {
       return res.status(400).json({
         error:
-          "Missing required fields: name, email, phone, lesson type, address, town, city, postcode, message",
+          "Missing required fields: name, email, phone, lesson type, address, town, postcode, message",
       });
     }
 
@@ -168,12 +167,12 @@ export default async function handler(req, res) {
             </tr>
 
             <tr>
-              <td style="padding:8px 0;"><strong>Preferred Lesson Days</strong></td>
+              <td style="padding:8px 0;"><strong>Preferred Lesson Day(s)</strong></td>
               <td>${escapeHtml(preferredLessonDays)}</td>
             </tr>
 
             <tr>
-              <td style="padding:8px 0;"><strong>Preferred Time</strong></td>
+              <td style="padding:8px 0;"><strong>Preferred Timing(s)</strong></td>
               <td>${escapeHtml(preferredTimes)}</td>
             </tr>
 
@@ -184,11 +183,7 @@ export default async function handler(req, res) {
              <tr>
               <td style="padding:8px 0;"><strong>Town</strong></td>
               <td>${escapeHtml(town)}</td>
-            </tr>
-              <tr>
-              <td style="padding:8px 0;"><strong>City</strong></td>
-              <td>${escapeHtml(city)}</td>
-            </tr>
+          
 
             <tr>
               <td style="padding:8px 0;"><strong>Postcode</strong></td>
