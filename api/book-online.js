@@ -181,7 +181,7 @@ export default async function handler(req, res) {
               <td>${escapeHtml(address)}</td>
             </tr>
              <tr>
-              <td style="padding:8px 0;"><strong>Town</strong></td>
+              <td style="padding:8px 0;"><strong>Town/City</strong></td>
               <td>${escapeHtml(town)}</td>
           
 
