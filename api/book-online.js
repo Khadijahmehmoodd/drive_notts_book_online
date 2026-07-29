@@ -34,6 +34,8 @@ export default async function handler(req, res) {
       Location,
 
       address,
+      town,
+      city,
       postcode,
       message,
 
@@ -101,7 +103,7 @@ export default async function handler(req, res) {
     ) {
       return res.status(400).json({
         error:
-          "Missing required fields: name, email, phone, lesson type, address, postcode, message",
+          "Missing required fields: name, email, phone, lesson type, address, town, city, postcode, message",
       });
     }
 
@@ -178,6 +180,14 @@ export default async function handler(req, res) {
             <tr>
               <td style="padding:8px 0;"><strong>Address</strong></td>
               <td>${escapeHtml(address)}</td>
+            </tr>
+             <tr>
+              <td style="padding:8px 0;"><strong>Town</strong></td>
+              <td>${escapeHtml(town)}</td>
+            </tr>
+              <tr>
+              <td style="padding:8px 0;"><strong>City</strong></td>
+              <td>${escapeHtml(city)}</td>
             </tr>
 
             <tr>
