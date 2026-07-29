@@ -206,11 +206,11 @@ export default async function handler(req, res) {
               style="text-decoration:none;"
             >
               <img
-                src="https://drivenotts-contact-form.vercel.app/driveNotts.svg"
-                alt="Drive Notts"
-                width="70"
-                style="display:block;margin-right:12px;"
-              />
+              src="https://drive-notts-book-online.vercel.app/driveNotts.svg"
+              alt="Drive Notts"
+              width="70"
+              style="display:block;margin-right:12px;"
+            />
             </a>
 
             <span style="font-size:12px;color:#777;">
