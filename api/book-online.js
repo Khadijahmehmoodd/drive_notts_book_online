@@ -1,0 +1,238 @@
+// Vercel Serverless Function
+// File location: /api/contact-form.js
+
+export default async function handler(req, res) {
+  // CORS
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+
+  if (req.method === "OPTIONS") {
+    return res.status(200).end();
+  }
+
+  if (req.method !== "POST") {
+    return res.status(405).json({
+      error: "Method not allowed",
+    });
+  }
+
+  try {
+    console.log("Content-Type:", req.headers["content-type"]);
+    console.log("Body:", req.body);
+
+    const {
+      name,
+      email,
+
+      // Supports both Framer field names
+      phone,
+      number,
+
+      // Supports both dropdown names
+      options,
+      Location,
+
+      address,
+      postcode,
+      message,
+
+      // New checkbox fields
+      preferredLessonDay,
+      preferredTime,
+    } = req.body || {};
+
+    const finalPhone = phone || number;
+    const finalOptions = options || Location;
+
+    console.log("Phone:", finalPhone);
+    console.log("Lesson Type:", finalOptions);
+    console.log("Preferred Lesson Day:", preferredLessonDay);
+    console.log("Preferred Time:", preferredTime);
+
+    // Validation
+    if (
+      !name ||
+      !email ||
+      !finalPhone ||
+      !finalOptions ||
+      !address ||
+      !postcode ||
+      !message
+    ) {
+      return res.status(400).json({
+        error:
+          "Missing required fields: name, email, phone, lesson type, address, postcode, message",
+      });
+    }
+
+    // Prevent default dropdown value
+    if (
+      finalOptions === "select" ||
+      finalOptions === "Enter Lesson Type"
+    ) {
+      return res.status(400).json({
+        error: "Please select a lesson type.",
+      });
+    }
+
+    // Email validation
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!emailRegex.test(email)) {
+      return res.status(400).json({
+        error: "Invalid email address",
+      });
+    }
+
+    const lessonDays = Array.isArray(preferredLessonDay)
+      ? preferredLessonDay.join(", ")
+      : preferredLessonDay || "Not specified";
+
+    const lessonTimes = Array.isArray(preferredTime)
+      ? preferredTime.join(", ")
+      : preferredTime || "Not specified";
+
+    const resendResponse = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+      },
+      body: JSON.stringify({
+        from: "Drive Notts <noreply@drivenotts.co.uk>",
+        to: ["info@drivenotts.co.uk"],
+        reply_to: email,
+        subject: `New Driving Lesson Enquiry - ${name}`,
+
+        html: `
+        <div style="font-family:Arial,Helvetica,sans-serif;max-width:1000px;margin:auto;color:#333;line-height:1.6;">
+
+          <h2 style="color:#1F4A7C;">
+            New Driving Lesson Enquiry
+          </h2>
+
+          <table style="width:100%;border-collapse:collapse;">
+
+            <tr>
+              <td style="padding:8px 0;width:180px;"><strong>Name</strong></td>
+              <td>${escapeHtml(name)}</td>
+            </tr>
+
+            <tr>
+              <td style="padding:8px 0;"><strong>Email</strong></td>
+              <td>${escapeHtml(email)}</td>
+            </tr>
+
+            <tr>
+              <td style="padding:8px 0;"><strong>Phone Number</strong></td>
+              <td>${escapeHtml(finalPhone)}</td>
+            </tr>
+
+            <tr>
+              <td style="padding:8px 0;"><strong>Lesson Type</strong></td>
+              <td>${escapeHtml(finalOptions)}</td>
+            </tr>
+
+            <tr>
+              <td style="padding:8px 0;"><strong>Preferred Lesson Day</strong></td>
+              <td>${escapeHtml(lessonDays)}</td>
+            </tr>
+
+            <tr>
+              <td style="padding:8px 0;"><strong>Preferred Time</strong></td>
+              <td>${escapeHtml(lessonTimes)}</td>
+            </tr>
+
+            <tr>
+              <td style="padding:8px 0;"><strong>Address</strong></td>
+              <td>${escapeHtml(address)}</td>
+            </tr>
+
+            <tr>
+              <td style="padding:8px 0;"><strong>Postcode</strong></td>
+              <td>${escapeHtml(postcode)}</td>
+            </tr>
+
+            <tr>
+              <td style="padding:8px 0;vertical-align:top;">
+                <strong>Message</strong>
+              </td>
+
+              <td style="padding:8px 0;">
+                ${escapeHtml(message).replace(/\n/g, "<br>")}
+              </td>
+            </tr>
+
+          </table>
+
+          <hr style="margin:30px 0;border:none;border-top:1px solid #ddd;">
+
+          <div style="display:flex;align-items:center;">
+
+            <a
+              href="https://www.drivenotts.co.uk"
+              target="_blank"
+              style="text-decoration:none;"
+            >
+              <img
+                src="https://drivenotts-contact-form.vercel.app/driveNotts.svg"
+                alt="Drive Notts"
+                width="70"
+                style="display:block;margin-right:12px;"
+              />
+            </a>
+
+            <span style="font-size:12px;color:#777;">
+              This enquiry was submitted from
+              <a
+                href="https://www.drivenotts.co.uk"
+                target="_blank"
+                style="color:#777;text-decoration:none;"
+              >
+                www.drivenotts.co.uk
+              </a>
+            </span>
+
+          </div>
+
+        </div>
+        `,
+      }),
+    });
+
+    const data = await resendResponse.json();
+
+    if (!resendResponse.ok) {
+      console.error("Resend Error:", data);
+
+      return res.status(502).json({
+        error: "Failed to send email",
+        details: data,
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      id: data.id,
+    });
+
+  } catch (err) {
+    console.error(err);
+
+    return res.status(500).json({
+      error: "Internal server error",
+      details: err.message,
+    });
+  }
+}
+
+// Prevent HTML injection
+function escapeHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
