@@ -37,18 +37,57 @@ export default async function handler(req, res) {
       postcode,
       message,
 
-      // New checkbox fields
-      preferredLessonDay,
-      preferredTime,
+      // Preferred Lesson Days
+      monday,
+      tuesday,
+      wednesday,
+      thursday,
+      friday,
+      saturday,
+      sunday,
+
+      // Preferred Time
+      morning,
+      afternoon,
+      evening,
+
     } = req.body || {};
 
     const finalPhone = phone || number;
     const finalOptions = options || Location;
 
+    // Build selected lesson days
+    const lessonDays = [];
+
+    if (monday) lessonDays.push("Monday");
+    if (tuesday) lessonDays.push("Tuesday");
+    if (wednesday) lessonDays.push("Wednesday");
+    if (thursday) lessonDays.push("Thursday");
+    if (friday) lessonDays.push("Friday");
+    if (saturday) lessonDays.push("Saturday");
+    if (sunday) lessonDays.push("Sunday");
+
+    // Build selected lesson times
+    const lessonTimes = [];
+
+    if (morning) lessonTimes.push("Morning");
+    if (afternoon) lessonTimes.push("Afternoon");
+    if (evening) lessonTimes.push("Evening");
+
+    const preferredLessonDays =
+      lessonDays.length > 0
+        ? lessonDays.join(", ")
+        : "Not specified";
+
+    const preferredTimes =
+      lessonTimes.length > 0
+        ? lessonTimes.join(", ")
+        : "Not specified";
+
     console.log("Phone:", finalPhone);
     console.log("Lesson Type:", finalOptions);
-    console.log("Preferred Lesson Day:", preferredLessonDay);
-    console.log("Preferred Time:", preferredTime);
+    console.log("Preferred Lesson Days:", preferredLessonDays);
+    console.log("Preferred Times:", preferredTimes);
 
     // Validation
     if (
@@ -84,14 +123,6 @@ export default async function handler(req, res) {
         error: "Invalid email address",
       });
     }
-
-    const lessonDays = Array.isArray(preferredLessonDay)
-      ? preferredLessonDay.join(", ")
-      : preferredLessonDay || "Not specified";
-
-    const lessonTimes = Array.isArray(preferredTime)
-      ? preferredTime.join(", ")
-      : preferredTime || "Not specified";
 
     const resendResponse = await fetch("https://api.resend.com/emails", {
       method: "POST",
@@ -135,13 +166,13 @@ export default async function handler(req, res) {
             </tr>
 
             <tr>
-              <td style="padding:8px 0;"><strong>Preferred Lesson Day</strong></td>
-              <td>${escapeHtml(lessonDays)}</td>
+              <td style="padding:8px 0;"><strong>Preferred Lesson Days</strong></td>
+              <td>${escapeHtml(preferredLessonDays)}</td>
             </tr>
 
             <tr>
               <td style="padding:8px 0;"><strong>Preferred Time</strong></td>
-              <td>${escapeHtml(lessonTimes)}</td>
+              <td>${escapeHtml(preferredTimes)}</td>
             </tr>
 
             <tr>
@@ -158,7 +189,6 @@ export default async function handler(req, res) {
               <td style="padding:8px 0;vertical-align:top;">
                 <strong>Message</strong>
               </td>
-
               <td style="padding:8px 0;">
                 ${escapeHtml(message).replace(/\n/g, "<br>")}
               </td>
