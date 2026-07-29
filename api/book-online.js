@@ -134,13 +134,13 @@ export default async function handler(req, res) {
         from: "Drive Notts <noreply@drivenotts.co.uk>",
         to: ["info@drivenotts.co.uk"],
         reply_to: email,
-        subject: `New Driving Lesson Enquiry - ${name}`,
+        subject: `New Booking Form Submission - ${name}`,
 
         html: `
         <div style="font-family:Arial,Helvetica,sans-serif;max-width:1000px;margin:auto;color:#333;line-height:1.6;">
 
           <h2 style="color:#1F4A7C;">
-            New Driving Lesson Enquiry
+           New Booking Form Submission
           </h2>
 
           <table style="width:100%;border-collapse:collapse;">
@@ -214,7 +214,7 @@ export default async function handler(req, res) {
             </a>
 
             <span style="font-size:12px;color:#777;">
-              This enquiry was submitted from
+             This booking enquiry was submitted through the
               <a
                 href="https://www.drivenotts.co.uk"
                 target="_blank"
